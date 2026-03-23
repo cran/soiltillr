@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Sadikul Islam" />
+
+<meta name="date" content="2026-03-19" />
+
+<title>Introduction to soiltillr</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to soiltillr</h1>
+<h4 class="author">Sadikul Islam</h4>
+<h4 class="date">2026-03-19</h4>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><strong>soiltillr</strong> provides a complete workflow for analysing
+soil tillage depth and erosion data across years and field treatments.
+It covers data validation, tillage summaries, compaction detection,
+erosion tracking, soil loss estimation, and visualisation.</p>
+<p>This vignette walks through the full analysis pipeline using the two
+built-in datasets: <code>tillage_operations</code> and
+<code>erosion_profile</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(soiltillr)</span></code></pre></div>
+<hr />
+</div>
+<div id="built-in-datasets" class="section level2">
+<h2>1. Built-in datasets</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(tillage_operations)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(erosion_profile)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tillage_operations)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   year       date field_id      operation depth_cm speed_kmh</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 2018 2018-03-15  Field_A moldboard_plow       32       6.5</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 2018 2018-10-20  Field_A    disc_harrow       12       8.0</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 2019 2019-03-18  Field_A moldboard_plow       30       6.5</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 2019 2019-10-22  Field_A    disc_harrow       11       8.0</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 2020 2020-03-20  Field_A    chisel_plow       22       7.0</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 2020 2020-10-18  Field_A    disc_harrow       10       8.5</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(erosion_profile)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   year field_id erosion_depth_mm soil_loss_t_ha bulk_density_g_cm3</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 2018  Field_A              4.8           12.4               1.42</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 2019  Field_A              4.5           11.8               1.45</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 2020  Field_A              3.9           10.2               1.48</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 2021  Field_A              3.2            8.5               1.44</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 2022  Field_A              2.4            6.3               1.40</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 2023  Field_A              1.8            4.7               1.36</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   organic_matter_pct rainfall_mm slope_pct</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1                2.8         680       4.5</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2                2.6         720       4.5</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3                2.5         590       4.5</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4                2.6         810       4.5</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5                2.8         640       4.5</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6                3.1         700       4.5</span></span></code></pre></div>
+<p><code>tillage_operations</code> contains 20 records of tillage events
+across two fields (Field_A and Field_B) from 2018 to 2023. Field_A
+transitions from conventional deep tillage (moldboard plowing at 30+ cm)
+to conservation tillage and no-till by 2023. Field_B maintains reduced
+tillage throughout.</p>
+<p><code>erosion_profile</code> contains annual soil erosion depth, soil
+loss, bulk density, organic matter, rainfall, and slope for the same two
+fields and period.</p>
+<hr />
+</div>
+<div id="data-validation" class="section level2">
+<h2>2. Data validation</h2>
+<p>Always validate your data before analysis.
+<code>validate_soil_data()</code> checks for missing columns, negative
+values, empty data frames, and implausible years.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>chk <span class="ot">&lt;-</span> <span class="fu">validate_soil_data</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data      =</span> tillage_operations,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col  =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">value_col =</span> <span class="st">&quot;depth_cm&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>chk<span class="sc">$</span>valid    <span class="co"># TRUE = data is clean</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>chk<span class="sc">$</span>issues   <span class="co"># critical errors</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>chk<span class="sc">$</span>warnings <span class="co"># informational notices</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+<hr />
+</div>
+<div id="tillage-analysis" class="section level2">
+<h2>3. Tillage analysis</h2>
+<div id="summarise-tillage-operations" class="section level3">
+<h3>3.1 Summarise tillage operations</h3>
+<p><code>summarise_tillage()</code> computes year × field statistics:
+number of operations, mean, maximum, and total depth, plus dominant
+operation type.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>till_sum <span class="ot">&lt;-</span> <span class="fu">summarise_tillage</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data      =</span> tillage_operations,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col  =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">depth_col =</span> <span class="st">&quot;depth_cm&quot;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">op_col    =</span> <span class="st">&quot;operation&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(till_sum)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id n_operations mean_depth_cm max_depth_cm total_depth_cm</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  2018  Field_A            2          22.0           32             44</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2018  Field_B            1          20.0           20             20</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2019  Field_A            2          20.5           30             41</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2019  Field_B            2          13.5           18             27</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2020  Field_A            2          16.0           22             32</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2020  Field_B            1          17.0           17             17</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7  2021  Field_A            2          15.0           20             30</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2021  Field_B            2           7.0           14             14</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  2022  Field_A            2           9.0           18             18</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2022  Field_B            1          13.0           13             13</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 2023  Field_A            2           7.5           15             15</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B            1           0.0            0              0</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    dominant_operation</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1         disc_harrow</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2         chisel_plow</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3         disc_harrow</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4         chisel_plow</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5         chisel_plow</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6         chisel_plow</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7         chisel_plow</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8   conservation_till</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9         chisel_plow</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10  conservation_till</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11  conservation_till</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12            no_till</span></span></code></pre></div>
+<p>Field_A shows mean depth declining from 22.0 cm in 2018 to 7.5 cm in
+2023, reflecting the shift toward conservation tillage.</p>
+</div>
+<div id="tillage-depth-trend" class="section level3">
+<h3>3.2 Tillage depth trend</h3>
+<p><code>tillage_depth_trend()</code> calculates the year-on-year change
+in mean depth per field and classifies each year as
+<code>&quot;baseline&quot;</code>, <code>&quot;increasing&quot;</code>,
+<code>&quot;decreasing&quot;</code>, or <code>&quot;stable&quot;</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>till_trend <span class="ot">&lt;-</span> <span class="fu">tillage_depth_trend</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data      =</span> tillage_operations,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col  =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">depth_col =</span> <span class="st">&quot;depth_cm&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(till_trend)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id mean_depth_cm depth_change_cm      trend</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  2018  Field_A          22.0              NA   baseline</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2019  Field_A          20.5            -1.5 decreasing</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2020  Field_A          16.0            -4.5 decreasing</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2021  Field_A          15.0            -1.0 decreasing</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2022  Field_A           9.0            -6.0 decreasing</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2023  Field_A           7.5            -1.5 decreasing</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7  2018  Field_B          20.0              NA   baseline</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2019  Field_B          13.5            -6.5 decreasing</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  2020  Field_B          17.0             3.5 increasing</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2021  Field_B           7.0           -10.0 decreasing</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 2022  Field_B          13.0             6.0 increasing</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B           0.0           -13.0 decreasing</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Years with decreasing tillage depth</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>till_trend[till_trend<span class="sc">$</span>trend <span class="sc">==</span> <span class="st">&quot;decreasing&quot;</span>, ]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id mean_depth_cm depth_change_cm      trend</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2019  Field_A          20.5            -1.5 decreasing</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2020  Field_A          16.0            -4.5 decreasing</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2021  Field_A          15.0            -1.0 decreasing</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2022  Field_A           9.0            -6.0 decreasing</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2023  Field_A           7.5            -1.5 decreasing</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2019  Field_B          13.5            -6.5 decreasing</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2021  Field_B           7.0           -10.0 decreasing</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B           0.0           -13.0 decreasing</span></span></code></pre></div>
+</div>
+<div id="compaction-detection" class="section level3">
+<h3>3.3 Compaction detection</h3>
+<p><code>detect_compaction()</code> classifies compaction risk as
+<code>&quot;high&quot;</code>, <code>&quot;moderate&quot;</code>, or <code>&quot;low&quot;</code>
+based on a user-defined depth threshold (default 20 cm) and estimates
+the depth of potential plow pan formation.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>risk <span class="ot">&lt;-</span> <span class="fu">detect_compaction</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data                    =</span> tillage_operations,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col                =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col               =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">depth_col               =</span> <span class="st">&quot;depth_cm&quot;</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">op_col                  =</span> <span class="st">&quot;operation&quot;</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">compaction_threshold_cm =</span> <span class="dv">20</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(risk)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id mean_depth_cm compaction_risk plow_pan_depth_cm</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  2018  Field_A          22.0            high              24.0</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2018  Field_B          20.0            high              22.0</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2019  Field_A          20.5            high              22.5</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2019  Field_B          13.5             low                NA</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2020  Field_A          16.0        moderate              18.0</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2020  Field_B          17.0        moderate              19.0</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7  2021  Field_A          15.0        moderate              17.0</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2021  Field_B           7.0             low                NA</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  2022  Field_A           9.0             low                NA</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2022  Field_B          13.0             low                NA</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 2023  Field_A           7.5             low                NA</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B           0.0             low                NA</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="co"># High-risk years only</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>risk[risk<span class="sc">$</span>compaction_risk <span class="sc">==</span> <span class="st">&quot;high&quot;</span>, ]</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   year field_id mean_depth_cm compaction_risk plow_pan_depth_cm</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 2018  Field_A          22.0            high              24.0</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 2018  Field_B          20.0            high              22.0</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 2019  Field_A          20.5            high              22.5</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="erosion-analysis" class="section level2">
+<h2>4. Erosion analysis</h2>
+<div id="track-erosion-depth" class="section level3">
+<h3>4.1 Track erosion depth</h3>
+<p><code>track_erosion_depth()</code> computes annual erosion depth,
+year-on-year change, and cumulative erosion per field. Trend is
+classified as <code>&quot;baseline&quot;</code>, <code>&quot;improving&quot;</code>,
+<code>&quot;worsening&quot;</code>, or <code>&quot;stable&quot;</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>eros <span class="ot">&lt;-</span> <span class="fu">track_erosion_depth</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data        =</span> erosion_profile,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col    =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col   =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_col =</span> <span class="st">&quot;erosion_depth_mm&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(eros)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id erosion_depth_mm change_mm cumulative_loss_mm     trend</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  2018  Field_A              4.8        NA                4.8  baseline</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2019  Field_A              4.5      -0.3                9.3 improving</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2020  Field_A              3.9      -0.6               13.2 improving</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2021  Field_A              3.2      -0.7               16.4 improving</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2022  Field_A              2.4      -0.8               18.8 improving</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2023  Field_A              1.8      -0.6               20.6 improving</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7  2018  Field_B              2.9        NA                2.9  baseline</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2019  Field_B              2.6      -0.3                5.5 improving</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  2020  Field_B              2.3      -0.3                7.8 improving</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2021  Field_B              2.0      -0.3                9.8 improving</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 2022  Field_B              1.6      -0.4               11.4 improving</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B              1.3      -0.3               12.7 improving</span></span></code></pre></div>
+<p>Both fields show consistently improving erosion trends. Field_A’s
+cumulative loss (20.6 mm) is higher than Field_B’s (12.7 mm), reflecting
+its historically more intensive tillage.</p>
+</div>
+<div id="estimate-soil-loss" class="section level3">
+<h3>4.2 Estimate soil loss</h3>
+<p><code>estimate_soil_loss()</code> uses a mass-balance approach to
+estimate soil loss in t/ha. The optional slope correction applies the
+McCool et al. (1987) simplified LS factor:
+<code>LS = (slope% / 9)^0.6</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">estimate_soil_loss</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data             =</span> erosion_profile,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col         =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col        =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_col      =</span> <span class="st">&quot;erosion_depth_mm&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">bulk_density_col =</span> <span class="st">&quot;bulk_density_g_cm3&quot;</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">slope_col        =</span> <span class="st">&quot;slope_pct&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(loss)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    year field_id erosion_depth_mm estimated_loss_t_ha loss_category</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1  2018  Field_A              4.8               71.23   very severe</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2  2019  Field_A              4.5               68.19   very severe</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3  2020  Field_A              3.9               60.32   very severe</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4  2021  Field_A              3.2               48.15   very severe</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5  2022  Field_A              2.4               35.11   very severe</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6  2023  Field_A              1.8               25.58   very severe</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7  2018  Field_B              2.9               40.25   very severe</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8  2019  Field_B              2.6               35.82   very severe</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 9  2020  Field_B              2.3               31.45   very severe</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 10 2021  Field_B              2.0               27.14   very severe</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 11 2022  Field_B              1.6               21.38   very severe</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 12 2023  Field_B              1.3               17.11        severe</span></span></code></pre></div>
+<blockquote>
+<p><strong>Note:</strong> <code>estimated_loss_t_ha</code> is a
+physics-based estimate from erosion depth and bulk density. It will
+differ from independently measured <code>soil_loss_t_ha</code> values in
+the dataset. For full RUSLE prediction, all five factors (R, K, LS, C,
+P) should be considered (Renard et al., 1997).</p>
+</blockquote>
+</div>
+<div id="compare-fields" class="section level3">
+<h3>4.3 Compare fields</h3>
+<p><code>compare_fields()</code> produces a wide-format year-by-year
+comparison showing erosion depth and organic matter for each field, plus
+difference columns.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">compare_fields</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data        =</span> erosion_profile,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col    =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col   =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_col =</span> <span class="st">&quot;erosion_depth_mm&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">om_col      =</span> <span class="st">&quot;organic_matter_pct&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(comp)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   year erosion_Field_A_mm om_Field_A_pct erosion_Field_B_mm om_Field_B_pct</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 2018                4.8            2.8                2.9            3.2</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 2019                4.5            2.6                2.6            3.3</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 2020                3.9            2.5                2.3            3.5</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 2021                3.2            2.6                2.0            3.7</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 2022                2.4            2.8                1.6            3.9</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 2023                1.8            3.1                1.3            4.2</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   erosion_diff_mm om_diff_pct</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1             1.9        -0.4</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2             1.9        -0.7</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3             1.6        -1.0</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4             1.2        -1.1</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5             0.8        -1.1</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6             0.5        -1.1</span></span></code></pre></div>
+<p>The <code>erosion_diff_mm</code> column confirms Field_A consistently
+has higher erosion than Field_B, with the gap narrowing from 1.9 mm in
+2018 to 0.5 mm in 2023. The <code>om_diff_pct</code> column shows
+Field_B maintaining higher organic matter throughout, with Field_A
+recovering under conservation management.</p>
+<hr />
+</div>
+</div>
+<div id="visualisation" class="section level2">
+<h2>5. Visualisation</h2>
+<div id="tillage-depth-timeline" class="section level3">
+<h3>5.1 Tillage depth timeline</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_tillage_timeline</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data      =</span> tillage_operations,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col  =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">depth_col =</span> <span class="st">&quot;depth_cm&quot;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">title     =</span> <span class="st">&quot;Tillage Depth Transition: Conventional to Conservation&quot;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="figure">
+<img src="data:image/png;base64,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" alt />
+<p class="caption">Mean annual tillage depth by field, 2018-2023.</p>
+</div>
+</div>
+<div id="erosion-depth-trend" class="section level3">
+<h3>5.2 Erosion depth trend</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_erosion_trend</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data            =</span> erosion_profile,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col        =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col       =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_col     =</span> <span class="st">&quot;erosion_depth_mm&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_cumulative =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">title           =</span> <span class="st">&quot;Erosion Depth and Cumulative Loss 2018-2023&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="figure">
+<img src="data:image/png;base64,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" alt />
+<p class="caption">Annual erosion depth and cumulative loss by
+field.</p>
+</div>
+</div>
+<div id="organic-matter-trend" class="section level3">
+<h3>5.3 Organic matter trend</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_om_trend</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data      =</span> erosion_profile,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col  =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">om_col    =</span> <span class="st">&quot;organic_matter_pct&quot;</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">title     =</span> <span class="st">&quot;Soil Organic Matter Recovery&quot;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="figure">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAqAAAAGACAMAAABFpiBcAAABR1BMVEUAAAAAADoAAGYAOjoAOmYAOpAAZpAAZrYAv8Q6AAA6ADo6AGY6OgA6Ojo6OmY6OpA6ZmY6ZpA6ZrY6kLY6kNtNTU1NTW5NTY5NbqtNjshmAABmADpmAGZmOgBmOjpmOmZmOpBmZjpmZmZmkJBmkLZmkNtmtpBmtrZmtttmtv9uTU1uTW5uTY5ubo5ubqtuq8huq+R/f3+OTU2OTW6OTY6Obk2OyP+QOgCQOjqQOmaQZjqQZmaQkDqQkGaQkLaQtpCQtraQttuQ27aQ2/+rbk2rbm6rbo6ryKur5OSr5P+2ZgC2Zjq2kGa2tpC2ttu225C22/+2/9u2///Ijk3I///bkDrbtmbbtpDb27bb29vb2//b/7bb/9vb///kq27k///r6+v4dm3/tmb/yI7/25D/27b/29v/5Kv//7b//8j//9v//+T////OrpEPAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAaqUlEQVR4nO2d+5vbxnWGwbVVklrHjlPSlmk5bdOkNR3VVSVXTFy7iS05rZibu17KbZxdiVzay+Xi//+5mBncr4MZDHAG+L7nkRYk8eGcAV7ODQDhuBBEWE7XCUBQmQAoRFoAFCItAAqRFgCFSAuAQqQFQCHSAqAQaakAevzDG47z2s8vEu+t7lywf2XrlG0yZvW1fvMLf+nbn87iH+z/7sz/L1cbR+jNryVjQ5SlAOhxJQhIIJUC9PsPxDqvS1KSB6hzIhjcT50EoBv2/uakClCncA3IIikAunPueNh9v3KWqQ8iyjyG32brfOpkuJPWevSG4HLz2rQWoOKT4++TWEN2SgHQzegp+3NYjF1RVbJqMlmDbgI42MJxNd44J1+7L6bO6OcrZnrhNf+jX3DTH98Iljyrt8brT4Mw65PP+OaOq3/kgPomXn//LftvJqK/yaOLEDykj+5hMXOjNWIbD1IWK/JiJLfzB/7VE36oYynVoNGR201ZY+oRmwD0uArqt8OCvf3a1KtJ/aZ3HDbCy7CzsBSA7vxtCa1P/nyXLe9P/8wADUxxQPdRdB6C+3xAf1izNMM1oo2HKe+nS16aZXo73/Gv3i7MBOpQKoOk3zujH//2L2zJo+VDxo6AMwRUVK5c65Mzb6UZe2/0BesXjBm+XzN02JIzvvDsY59vD4kXIf3rk/9ZseX1eD+dxUxRE+8ZvOjfig2FX5p4HzS+hr/xeMrjIMHUdtYswlq9dwI1J6Vppv/91Kty2EHlwLDu4tNSQNnxFvWub/i/P/7HVKB6JtZm1n2yq+k5N972Doul/4FvigD1398EIYR8QEc/uXBja4Qbj1LmfRUWPLMdVquihach1XnQ47c/5W0sHyjtKgBlb4ueK6+1RIvq15viPQFoYtTlOVkru/PhCk0RoDu/qhTRAx//+MX0bfZGtEa48ShlDiZjMbMdlj9aeBpSn6iPMZUGNN0HTQJ6WDg//s8/fbeoBpTVYmtRw0UmKUDZVMNFFaDMtc7djvcuWngaqg8oY44vrFndltvEp0fxgpWgiReIiD5oEtB0E88GStMlBzQyxZv4gOgsoK4/RgrWyGvivS/Nl4uxm7OdnfPPaOFpSKEGXfM5zuOLKUMyd5CUnAcVb0eDJA+RCzaxExgCQPk4Zh/gzwHdjf7B72tGJlEXb3gN6G3S22bQixDyAT0sxCApXMPfeJQyI/NnbEYpu53j6kd30cKTkAKgXmvrZOZsUmeSDrEzSf7b4TRTdCYqCajf1Aa1GQPUCzUWtV/s9NWGzTDx//y2eZZXg/LJgWiNaONhyvx75PcH0tvZ4DwUESmfix+9zae/97kT9Ylz8cHbbKL+n4Jp8de/CIdPIaB8jQ+DLYi5HoYUb55DE4N/fMH/49Ff+zC3iWf0Ld1wjdjGg5RdH2LXzW7H7whAnavlq5lsmbzZZc7jQt2oNUD307/xuqNrOw789x9gDE9ErQHqdyJtOPCsk21HRT8AtdfEHz/1T++Ql/dd+knXOUC+cEU9RFoAFCItAAqRFgCFSAuAQqQFQCHSAqAQaQFQiLTqA+qfEsq7mGKfd43aTly84X2W+3He5oPTOPwqenGZE3trl38Bx8apf/F7cSpSSUKtSQXQmZv7SwuVgEptfj2OrijZiRjstiTPfbifewWc96nUhqszrfgE6kKqgOZy0QCgfLVNcFWmfzHc6dlxtXQ3+efHlYgCoLZIGVBOD2+Dgzvalt7B/VxcFMzaaXHDpjP6PN7E7+/+ZppYww1vh4u10wGgaxFJABqrQPennzn8dmaH3XUSXATNrr2PfeAmYo3dZMy7T/2XojibmAuAUpI6oF77y2tRdk8vO6j76XI/ZRe8s2M95pSxtprfeuGGgKbWyI0QVM6HxY84M6KJj1Wg/HLiYBOCNX858UEsFttkPKZnCl5u+F0ps/jmIDrSAPTk7Ad2sBl2p0FduOSvd6L2XO5iv6IUAJpcI3f7TnhZO6uc3xKDJK8CXQe1LN9KsAlGVLic+MCPFSAXjxlLgX2cegnRkVYNKu7m8ahZizZU1KReZeff48OrK5/eoIlPrpEfYhe7ISigeDPzNrQL67/wHqcZexFfTr4I0HOj9/0tBC9ZeTbhL/PMACgtqQPKh9ujp36nzettBk29d+yDQU4xoLHWPdsHjVet/rJXgUbtb2IkxQGNLSdfxAGNx4ylsLvzV8Fo5ILISGsULypRn6ygeWRIjGKN6u4kB9DC3+2It8Ni+X2+5nrppgANNsGb+Nhy8kW8iY/FjKdweP83p2dJF0RGWvOg4vdjRqKOiuEXfMh+QiY1SEqtkbP1ZTj/GVtmPdFUEx9sQgySouXkC380FN3aPAoQj16unXHKBZGR8pkkXo16fc/Rl4tl0BUNkODrsEOfM82UWiN382JcLW4O8n8jlFWp4SkjAZG/CR/KaDnxIog1jt4PthC+FLdwJjYBURHOxUOkBUAh0gKgEGkBUIi0AChEWgAUIi0ACpEWAIVIC4BCpNUsoK/go+CzJE0pHwDtoc+SNAHoUH2WpAlAh+qzJE0AOlSfJWkaAvQVBJmXOqCl8MJHwWdJmmjih+qzJM3JZFK9EgDtoc+KNCdCVasB0B76rEgTgA7XZ0Oak4kcoQC0hz4L0pwA0AH7qKc5iatiXQDaQx/pNCeTOnwC0D766KYZAxOADtdHNM10tYl50KH6KKaZ16jjTNJAfeTSLOhyAtCB+milWTwgAqAD9RFKs3S4DkAH6qOSZtVkEgAdqI9EmhJTnQB0oL7u05SbiAegA/V1nKb0aSIAOlBfl2nKn8QEoIP1dZZmHTol4wHQHvq6SbMmnZLxAGgPfR2kWZ9OyXgAtIe+ttNUolMyHgDtoa/VcKp0SsYDoD30tRdOg07JeAC0h76WwunRKRkPgPbQ10a4OJ0m45UCevvsCf9782h+72VTEeEz7jMeLlV3dgbo5ZwDyji9fK+piPAZ95kNl23ZuwL0+l/+nQN688m5e/3gvKGI8Bn3GQyX2+/sCNDbr/5bNPHXH790bx4/D7YKDVURneZjSQB6+dDvg17diwNaJktqmL77jIQrGbN3U4N69eZtXg2qGxE+477mw5XPKHUD6OWc6aGLPqh1vobDVc53dj3NdPvsIUbxNvmaDCczG98poKzqxDyoXb7GwkmeK+oMUCMR4TPuayac/JlMAApf2+FqnWcHoPC1YZvEftWr1lUgABQ+87YASYVrlAAofOZtk6SMx5P0AdAe+lRsynQqxpP1AdAe+urbNOhUiifvA6A99NWypZp2lavjASh8ZmxpONX4BKDwGbClsQSg8LXlq7IVVJmKeAJQ+Bq0lbXnFIsHQHvoK7BVdjYpFg+A9tCXY5MaCFEsXgLQjcM1U4xHs4QD9CVt8qN0isWLAD0sAjI3zuipuYjwGfdFtnozSBSLFwJ6uH8WvZt40XBE+Iz7uE1hepNi8dAH7aHvVX02dcIBUPhqSOO8EMXipQD1OqLKHVDJiPAZ82mwqRKuFV8K0PXSdfenah1QyYjwGfHpwlkzXGu+5CDpuAKg9vkywyGaaar54tNMdy7QxNvmy6046aWp7os38fvpWDFSnYjwNeQrnkcilaamL9kH3WmcRZKNCF8DvvIeJ5k0G/Clp5k2zrJqq1CnSlacXWdjTFlA91PHOfGGR2v0Qcn6JIfqXafZpC8axb/vcbljndDjrzGKp+GbpC4nlp1HsqR4qoBqiGIJrfVFLNad47SieJK+bBOvI4oltNY3ycpkOKI+nIun6lOEUzUcVR8ApelTZVMxHF1f8lRn7ouGI8JXIY2qUyUccV/8VGcwBYor6jvzqfc7lcJZ4Es08Wvck9SdL4MlAGVCH5SCr6DKVMOTXvF0fAC0Y19pe64Yj1DxtH0AtENfZV8TgALQjnxyAyEACkA78MkP0gFoAlB+w4eWKJaQlK/mDBIATQB6WABQgz6F2U0AmvptpjsXiqFqRByiT3XqHYCmalAxUa9+TRPFEnbt0zktBEAxSDLq04FTJZ6ejaQPgBryJdhsOU/Cu6W2LwnoxnGWOh1RiiXswJepOAGosi8B6PrOd4vlcaV+3wfFErbryx8OAVBlX2qaic007TBIUvMV9zgBqLIPgDbiq5hHAqDKvtQ86HeMUVwPWssnMVQHoMq+5CBpp3e9MskSmvTJTsADUGUfpplqaKL4QwoAVN2X6oOyP0Ef9Go+f/ecL13Ow0X9iNb6IhZlK069eOo+K3anpK8Y0OsH5+7le/yDb540GNFa3yQro/HUfVbsTklfBKj/FC9P0Twog9R1b7963mBEW32qcKrG0/DZsDtlfTk1aEyiBr155DXxYSX6b57Y7+MN6+9kwv4yMGnk0/u/JYCG86DXH73Dq87rXz6XrEUpfgW1fTpVp0o8fR/p3VnTVwaoV3c+DrGU6odSLKGWT6PfqRSvGR/Z3angK++DxrAcHKAZLAFoF77iPujVvZd+DcqWbn83pGmmgipTEU8AquErmai/nM+9PiifbeJLDUUk7ittzwnlSShce4Cy37Ad8i0flX1NInkSC9caoMfV7Lha6tzbSbGEcj65gVD3eVIM12ofdD1zd+qX1FMsYbVPfpBuSfksSVMJ0M14UNeD1pxBsqR8lqRZvw+65nRq3JREsYSFPoXZTUvKZ0ma9QH1OqHueggPk1WderekfJakqTvNZChi1z6d00I2lK/9cAC0MZ8OnCrxOvJZkiYAjSvBJuE8m/BZkiYADZSpOInm2ZTPkjTrAXpchReL9GmaKX84RC/PRn2WpFmzBt05lY+KbyRie77iHietPBv3WZKmwjyoLqNkSlgxj0QmTzM+S9JU6YOyhl6DURIllBiqk8jTnM+SNBUHSceVvX1Q2Qn4rvM07LMkTcUaVONEUtslnFjyQwoAVN0XB1STTsmIjfkiFmUrTr149vgsSbP2KF6TTsmIjfkmWRmNZ4/PkjR7Pg+qCqdqPIt8lqTZyzNJOdWmwll1ikeiQZ8lafYJ0FwuVfGkeSQa9FmSZg8ALeVSnU+SR6JBnyVpWguoZHUJQImEGwqg9ZtxRTxpHokGfZakaQmgOt1LinuUgM+SNOsDyu5JqnxM0qtGVIZlMxEgq5UL6HrMKTX4IC+d6lIl3jB9lqRZuwbN/vxiTZV1Fku5pLhnLPZZkmbbgGYqQvnqkuKesdhnSZr1+6Abhqbyg7wC9BSacYp7xmKfJWkqjOJ1HuSl072kuGcs9lmSZsvTTPWxjERxz1jssyTNrgBV8FLcMxb7LEmzHqD8Ucdal9up80lyz1jssyTNts8kAVAqPkvSbP9UpyKeNPeMxT5L0qwP6NB/o74vPkvSrA2ozklO+YjwGfdZkqbqmSQNUSzhAH2WpKlQgwLQXvgsSbN+H1Tj8QnyEeEz7rMkze12W71Ssom36bZj+KiEU/NthapWa3SayY4903+fFWkC0OH6bEhzu5UjFPOgPfRZkOZWBdAhP6uzVz7qaW7jqlg3PQ86xGd19s5HOs3ttg6fQ39WZz99dNOMgakySBrWszr76yOaZrrarD0POpxndfbcRzHNvEa99pkkbVHcMwP0kUuzoMsJQAfqo5Vm8YCoLqDBqU7HUb3sjtaeGayPUJqlw/XaNWhwX7y4MPRqPn/3nL9/82h+76VmpvC156OSZtVkUv0aNPhlETbTdP3g3L18j71x++yJv6SaKXyt+kikKTHVqQcoE4PUq0A/OfeXlDKFb3iAyk3EKzfxbjAVKurN649fujePnwdbhaBSRXRqbCQXUPHTN0t3I6ZCrz96h1N5dS8OqO5XAj7jvi7TlD+J2cQ0k8AyWYPqRoTPuK+zNOvQKRkvDmjOPUnfPHHRB7XO102aNemUjJczSPIVNey3zx5iFG+Tr4M069MpGS85SEpcJnI5n3t9UFZ1Yh7ULl/baSrRKRkv70wSLrez3NdqOFU6JeOVD5JMRITPuK+9cBp0SsYDoD30tRROj07JeHFA+T1zWg+Nt+QA9t3XRrg4nSbjxQBdczb3U41fELPkAPbdZzxcqu5sB9Dg/Dvu6rTeZzZctmVvBVB2u4cQ7kmy3WcwXG6/sxVAo4oTd3Xa7jMVrmhUBEDh6z5cyZgdTTx8HYcrn1HCIAm+LsNVzne2PM2k+ChE2YjwGfc1GU5mNr4lQMVEvdaPLFtyAPvuayyc5LmitgDVlyUHsO++ZsLJn8kEoPC1Ha7WeXZrAFW+bMCSA2+LT9G2jf2qV62rQCwB1PB1V/CZtQWHT+EaJQAKn3nbNinj8SR9zQGqVDRflhx4W3wqNmU6FePJ+gwAaujaf/gM2jToVIon7zMCKKk2YoC+Wjad46YSr6av+T6oSmEtOfC2+KRtGodMKZ6Cz8ggqXaRLTnwtvikbOlj1H9AU/OgdSC15MDb4quyFRwaRTwtAjQTUbYqteTA2+Irs5UdEYrFqw+oxq/xbbV+kA/S1NamI6EOaCm8RR9UVKUUv7oW+3JsUk0ZxeK1ebFI8U6iuGcs9iVtsv0smsVrE1Cm/L1Fcc9Y7ItsdUaqNIvXNqBcmd1Gcc9Y7OM2+YpTN1z/AGVKdtjNxxuS71V9NnXC9RNQLsUdqRxvCD6NfUqxeN0CyqQDKcU92qGvj9/37gFlUugvacXroU8XzprhWvPRADTbq28hXm98ma83zTTVfIQAZapZlVLco+36cvcXvTTVfcQA5ZKHlOIebc1X/GUmlaamjyKgTHJVKcU92oqvfO+QSbMBH1VAuSohpbhHTfskvroU0mzKRxpQptLjQXGPmvRJdn66TrNJH3lAuQoOjMw4SikeEV+6sLLDR0uK1yNAmTJVqdSxUo/XuS9TUunyWlE8SZ89gHJtszIar0ufelmtKJ6kzzJAmRoglOKRSEujmDYUT9ZnIaBcOdVLL06R5pWr9leQbvHq+2wFtOBQSh5RckdCpzAK4Szy2Qtozs+xSR9cKkeiNHVlPskUrwlfDwBNvyFBardHQjJPAMpkMaAl86BVCHRyJOS/P4HU8KQJmqrPakDb7tvZ0lcmdxg0fD0HNFQzpNKN14SNpG8ogEYyWqM1w6V8vEZtJH3DAzT01Yep7IPSTbVcPqsOQ4VKAL3+aD5/wpcu5/P5u+cNRaTnkyQ184484QBU2VcM6M3j5+71L5+zxW+eNBiRsq8UudRfCS6N5WnGRtJXDOjVe66P5u1XzxuMaIWvDEJ5Ls3nSSJch31QVot6/z+aB4092+qgVIZl17n1WlKA3j57yP6whl6uFqX4FWzKJ11dNhRPw2fD7pT1lQF68+hh9EKqH0qxhI351PkEoOq+0lF8nEkACkC78BUDGvF5de+le/u7/k4zSUsRTwCq4SsGlE1+emOj6wfnbPEdqYE8xRIO0GdJmjiTNFSfJWkC0KH6LEkTgA7VZ0maAHSoPkvSBKBD9VmSZgeAQlDDAqAQaQFQiLQAKERaABQiLQAKkRYAhUgLgEKkpQ2of+/nzaP5vZf89YNz/qbUXaDWxUtHbymeX8y2wkX387YT76rkpmFdQP17P2+fPXEv2V12VywUe/PSzBHMj/foSTvx0tFbiucXs61wsft5W4nHr+gs2p26gPr3ft58cs6/5N+881/e/9cfv3TZOwZUHO+xkT2ajJeK3lY8v5hthYvu520nHvugcHc20Qf12IgQYZEM1qC58QwCmomXetVKPNdcE18Qru3imatBXXHvJ7srJLYnDfbR8uLxJl7umn/teMlX7cRzTQKaG87/01a8648Kj54+oPzez1SN5nVgrkyNWnLisc72v0r/uoRWvFT0duK5BgHNDZe4n7eFeCU1dgOjeNaHiHpl7H+TNUxePNd/x3y8dPR24rkmR/E54ZL385qPx1TU59UF1A/BamrRjTBcg+bG431eM6PqZLxM9HbiucYAzQ1nnM9UvNL6TBdQ/97P1LzklextoM3FM9TnTcbLRG8pnjFAc8NFUduJV3rXMM4kQaQFQCHSAqAQaQFQiLQAKERaABQiLQAKkRYANaHj6uTM+7OfjrvOxHoBUCPaT2fe/+s7F10nYr0AqBltvCp0P112nYb9AqBmdFiM3TVr4I8rx2Ht/X7qOM7M3Z9+xl9CkgKghrQbfT56yvj0KN3cuTgslrxaRbe0pgCoIXk1J+uG7lh16dH5A+uN7u8+RbNfUwDUlDia7sbh8ljdeX9GTz1Gu07MLgFQU/IB9Qfyh4XX4LMaFIDWEwA1JQHobiSA3DFQd6hBawuAmpIA9LjyyPTAZKDupwC0tgCoKQlA+TQTq0XX3p8vF0sAWlMAFCItAAqRFgCFSAuAQqQFQCHSAqAQaQFQiLQAKERaABQiLQAKkRYAhUgLgEKkBUAh0gKgEGkBUIi0AChEWgAUIi0ACpEWAIVIC4BCpAVAIdICoBBpAVCItAAoRFoAFCItAAqRFgCFSAuAQqQFQCHSAqAQaQFQiLQAKBf7FU+m+O93Bou7vMfGbLfbBsNPJpMGt9YrAVCu42qWea8E0K1Q2jDlz0vYnwbr+0vHVfRkj8P72R+wnQjV3ppYo+dPDQGgXM0AenqW+0Yc0N3PsoEKAK3cGn+j7z/ZDEC5QkDZ8fYfDscWDwtn9Hkc0G1G0Wc+QeyP52NbEEuvfxACevzVl38fe37nJKsaW+NrHH8FQAegOKDBw+G8xcNi5jGhAOh65m7GwdIuaob3b12sY22yJKAFWxM16Fv9fmAtAOXyB0kzBmjwcLhgcSMNKOsTcpBYT/Nw/4wt3T+LN/EbD7DYsxBLAa3cmuiD9vyJygCUK16DBg+HY4vs6Gc6gxV9UAbSQjxW7vSMvxdWmvx7kOnSlvZBS7YmmvhVv0dJAJQrAahfJ+kAej++FKvzWHu8ThNVCWjR1vgamc31SwCUKw5o8HC4oImXngdN9hp3Xi823WvcsIVd9nnHefOg1Vvja+TNW/VJAJQrOUgSD4fjg6RxapBUpuS4mz1a7pRVeNG4+/hrtoIkUpVbwzzogJSZZhKPfs1OM0EtC4C2IVHXOaNmWuNmt0ZcABQiLQAKkRYAhUgLgEKkBUAh0gKgEGkBUIi0AChEWgAUIi0ACpEWAIVIC4BCpAVAIdICoBBpAVCItAAoRFoAFCItAAqRFgCFSOv/Ad+Hd3G3Kuz3AAAAAElFTkSuQmCC" alt />
+<p class="caption">Soil organic matter recovery under conservation
+tillage.</p>
+</div>
+<p>The dashed line at 3.5% represents a commonly cited threshold for
+adequate soil organic matter in agricultural soils. Field_A crosses this
+threshold by 2023 under conservation management.</p>
+</div>
+<div id="tillage-vs-erosion-comparison" class="section level3">
+<h3>5.4 Tillage vs erosion comparison</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_tillage_erosion</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">tillage_data =</span> tillage_operations,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_data =</span> erosion_profile,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">year_col     =</span> <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">field_col    =</span> <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">depth_col    =</span> <span class="st">&quot;depth_cm&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">erosion_col  =</span> <span class="st">&quot;erosion_depth_mm&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">title        =</span> <span class="st">&quot;Impact of Tillage Management on Soil Erosion&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="figure">
+<img src="data:image/png;base64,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" alt />
+<p class="caption">Dual-panel comparison of mean tillage depth and
+erosion depth.</p>
+</div>
+<hr />
+</div>
+</div>
+<div id="full-analysis-pipeline" class="section level2">
+<h2>6. Full analysis pipeline</h2>
+<p>The functions are designed to chain together naturally:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(soiltillr)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(tillage_operations)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(erosion_profile)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: validate</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">validate_soil_data</span>(tillage_operations,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>                             <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;depth_cm&quot;</span>)<span class="sc">$</span>valid)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: tillage</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>till_sum   <span class="ot">&lt;-</span> <span class="fu">summarise_tillage</span>(tillage_operations, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;depth_cm&quot;</span>, <span class="at">op_col =</span> <span class="st">&quot;operation&quot;</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>till_trend <span class="ot">&lt;-</span> <span class="fu">tillage_depth_trend</span>(tillage_operations, <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;depth_cm&quot;</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>compact    <span class="ot">&lt;-</span> <span class="fu">detect_compaction</span>(tillage_operations, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;depth_cm&quot;</span>, <span class="at">op_col =</span> <span class="st">&quot;operation&quot;</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: erosion</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>eros_track <span class="ot">&lt;-</span> <span class="fu">track_erosion_depth</span>(erosion_profile, <span class="st">&quot;year&quot;</span>,</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;erosion_depth_mm&quot;</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>eros_loss  <span class="ot">&lt;-</span> <span class="fu">estimate_soil_loss</span>(erosion_profile, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">&quot;erosion_depth_mm&quot;</span>, <span class="st">&quot;bulk_density_g_cm3&quot;</span>,</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">slope_col =</span> <span class="st">&quot;slope_pct&quot;</span>)</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>field_comp <span class="ot">&lt;-</span> <span class="fu">compare_fields</span>(erosion_profile, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>                              <span class="st">&quot;erosion_depth_mm&quot;</span>, <span class="st">&quot;organic_matter_pct&quot;</span>)</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 4: visualise</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_tillage_timeline</span>(tillage_operations, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;depth_cm&quot;</span>)</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_erosion_trend</span>(erosion_profile, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>,</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>                   <span class="st">&quot;erosion_depth_mm&quot;</span>, <span class="at">show_cumulative =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_om_trend</span>(erosion_profile, <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;organic_matter_pct&quot;</span>)</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_tillage_erosion</span>(tillage_operations, erosion_profile,</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>                     <span class="st">&quot;year&quot;</span>, <span class="st">&quot;field_id&quot;</span>, <span class="st">&quot;depth_cm&quot;</span>, <span class="st">&quot;erosion_depth_mm&quot;</span>)</span></code></pre></div>
+<hr />
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Lal, R. (2001). Soil degradation by erosion. <em>Land Degradation and
+Development</em>, 12(6), 519–539. <a href="https://doi.org/10.1002/ldr.472" class="uri">https://doi.org/10.1002/ldr.472</a></p>
+<p>McCool, D. K., Brown, L. C., Foster, G. R., Mutchler, C. K., &amp;
+Meyer, L. D. (1987). Revised slope steepness factor for the Universal
+Soil Loss Equation. <em>Transactions of the ASAE</em>, 30(5), 1387–1396.
+<a href="https://doi.org/10.13031/2013.30576" class="uri">https://doi.org/10.13031/2013.30576</a></p>
+<p>Renard, K. G., Foster, G. R., Weesies, G. A., McCool, D. K., &amp;
+Yoder, D. C. (1997). <em>Predicting Soil Erosion by Water: A Guide to
+Conservation Planning with the Revised Universal Soil Loss Equation
+(RUSLE)</em>. USDA Agriculture Handbook No. 703. <a href="https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/PB97153704.xhtml" class="uri">https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/PB97153704.xhtml</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

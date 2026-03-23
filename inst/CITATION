@@ -1,0 +1,9 @@
+citHeader("To cite soiltillr in publications use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "soiltillr: Analyse Soil Tillage Depth and Erosion Over Time",
+  author   = person("Sadikul", "Islam"),
+  year     = 2026,
+  note     = "R package version 0.1.0",
+)
